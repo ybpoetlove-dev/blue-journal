@@ -236,51 +236,28 @@ HTML
       .replace(/\n/g, '<br>');
   }
 
-  async function callGeminiAPI(payload, retries = 2) {
+  async function callGeminiAPI(payload) {
     const currentKey = getActiveApiKey();
-    if (!currentKey) {
-      alert('API Key가 없습니다. 상단 입력란에 키를 입력해 주세요.');
-      throw new Error('API Key가 설정되지 않았습니다.');
+    if (!currentKey) throw new Error('API Key가 없습니다. 상단 입력란에 키를 입력해 주세요.');
+    const modelName = 'gemini-2.5-flash';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+    let response;
+    try { response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': currentKey }, body: JSON.stringify(payload) }); }
+    catch (e) { throw new Error('네트워크 연결에 실패했습니다. 인터넷 연결을 확인해 주세요.'); }
+    let data;
+    try { data = await response.json(); } catch (e) { throw new Error(`Google AI 응답 오류 (HTTP ${response.status}).`); }
+    if (!response.ok || data.error) {
+      const code = data.error?.code || response.status, msg = data.error?.message || '';
+      if (code === 429) throw new Error('API 사용 한도(429)에 도달했습니다. 잠시 기다린 뒤 Google AI Studio에서 프로젝트 할당량을 확인해 주세요.');
+      if (code === 400) throw new Error('요청 또는 오디오 형식이 지원되지 않습니다. 텍스트 입력으로 다시 시도해 주세요.');
+      if (code === 403) throw new Error('API 키 권한 또는 프로젝트 설정을 확인해 주세요.');
+      if (code === 503) throw new Error('Google AI 서버가 바쁩니다. 잠시 후 다시 시도해 주세요.');
+      throw new Error(`Google AI 오류 (${code}): ${msg || '요청을 처리하지 못했습니다.'}`);
     }
-
-    const models = ['gemini-3.6-flash', 'gemini-2.5-flash'];
-    
-    for (let modelName of models) {
-      for (let attempt = 0; attempt <= retries; attempt++) {
-        try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${currentKey}`;
-          const response = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          const data = await response.json();
-          
-          if (data.error) {
-            const errCode = data.error.code || 0;
-            const errMsg = data.error.message || '';
-            if ((errCode === 503 || errCode === 429 || errMsg.includes('demand')) && attempt < retries) {
-              await new Promise(res => setTimeout(res, 1500 * (attempt + 1)));
-              continue;
-            }
-            throw new Error(errMsg || 'API 오류가 발생했습니다.');
-          }
-
-          if (data.candidates && data.candidates[0].content.parts[0].text) {
-            return data.candidates[0].content.parts[0].text;
-          }
-        } catch (e) {
-          if (attempt === retries && modelName === models[models.length - 1]) {
-            throw e;
-          }
-          await new Promise(res => setTimeout(res, 1000));
-        }
-      }
-    }
-    throw new Error('현재 구글 AI 서버 연결이 원활하지 않습니다. 잠시 후 다시 눌러주세요.');
-  }
-
-  function cleanSentence(text) {
+    const result = data.candidates?.[0]?.content?.parts?.find(p => p.text)?.text;
+    if (!result) throw new Error('AI 응답이 비어 있습니다. 잠시 후 다시 시도해 주세요.');
+    return result;
+  }  function cleanSentence(text) {
     if (!text) return '';
     let cleaned = text.replace(/[*#_[\]]/g, '').trim();
     if (cleaned.length > 0) {
