@@ -11,9 +11,9 @@
 
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background-color: #f8fafc; color: #1e293b; margin: 0; padding: 12px; font-size: 15px; line-height: 1.5; }
-    .container { max-width: 440px; margin: 0 auto; }
-    h1 { color: #2563eb; font-size: 20px; text-align: center; margin-top: 6px; margin-bottom: 14px; font-weight: 800; }
+    body { background-color: #f8fafc; color: #1e293b; margin: 0; padding: 12px; font-size: 14.5px; line-height: 1.5; }
+    .container { max-width: 460px; margin: 0 auto; padding-bottom: 24px; }
+    h1 { color: #2563eb; font-size: 20px; text-align: center; margin: 6px 0 14px; font-weight: 800; }
     .build-tag { font-size: 11px; color: #64748b; font-weight: 600; margin-left: 4px; }
 
     .card { background: white; border-radius: 10px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 12px; }
@@ -24,58 +24,95 @@
     .api-key-box button { flex-shrink: 0; white-space: nowrap; font-size: 14px; padding: 8px 12px; }
     #apiKeyStatus { font-size: 12px; font-weight: bold; margin-top: 4px; }
 
-    textarea { width: 100%; height: 100px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; line-height: 1.5; resize: vertical; margin-bottom: 8px; }
-    .btn-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    /* 연습 모드 선택 */
+    .mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .mode-btn { padding: 8px 4px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #475569; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: center; transition: 0.15s; }
+    .mode-btn.active { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+    .mode-desc { font-size: 12px; color: #64748b; background: #f8fafc; padding: 6px 9px; border-radius: 6px; margin-bottom: 8px; }
 
-    button { padding: 9px 10px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 13.5px; }
-    .btn-primary { background: #2563eb; color: white; width: 100%; padding: 11px; font-size: 15px; font-weight: 800; }
+    textarea { width: 100%; height: 92px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; line-height: 1.5; resize: vertical; margin-bottom: 8px; }
+    .btn-group { display: flex; gap: 6px; margin-bottom: 8px; }
+    .btn-group button { flex: 1; }
+
+    button { padding: 9px 10px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 13px; }
+    .btn-primary { background: #2563eb; color: white; width: 100%; padding: 11px; font-size: 14.5px; font-weight: 800; }
     .btn-secondary { background: #e2e8f0; color: #334155; }
     .btn-danger { background: #ef4444; color: white; }
     .btn-success { background: #22c55e; color: white; }
     .btn-accent { background: #7c3aed; color: white; }
     button:disabled { background: #cbd5e1; cursor: not-allowed; }
 
-    .result-box { background: #f1f5f9; border-radius: 8px; padding: 12px 14px; min-height: 90px; font-size: 14.5px; line-height: 1.55; color: #0f172a; word-break: break-word; margin-bottom: 10px; }
-    .result-box h3 { margin-top: 12px; margin-bottom: 6px; color: #2563eb; font-size: 16px; font-weight: 800; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 4px; }
-    .result-box p { margin: 6px 0; }
-    .result-box ul { padding-left: 18px; margin: 6px 0; }
+    /* 수정 전·후 비교 */
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .compare-box { border-radius: 8px; padding: 9px; font-size: 13px; line-height: 1.45; word-break: break-word; }
+    .compare-before { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .compare-after { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+    .compare-label { font-size: 11px; font-weight: 800; margin-bottom: 4px; display: block; opacity: 0.85; }
+    .change-note { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; font-size: 12.5px; color: #334155; margin-bottom: 10px; }
 
-    .feedback-action-panel { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; display: none; margin-top: 8px; }
+    /* 짧고 실행 가능한 피드백 3줄 */
+    .mini-fb-list { display: flex; flex-direction: column; gap: 6px; }
+    .mini-fb-item { padding: 8px 10px; border-radius: 6px; font-size: 13px; line-height: 1.45; }
+    .fb-good { background: #eff6ff; border-left: 3.5px solid #2563eb; color: #1e3a8a; }
+    .fb-fix { background: #fff7ed; border-left: 3.5px solid #f97316; color: #9a3412; }
+    .fb-retry { background: #f5f3ff; border-left: 3.5px solid #7c3aed; color: #5b21b6; font-weight: 600; }
+
+    .result-placeholder { background: #f1f5f9; border-radius: 8px; padding: 14px; font-size: 13.5px; color: #64748b; text-align: center; }
+
+    .feedback-action-panel { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; display: none; margin-top: 10px; }
     audio { width: 100%; margin-top: 6px; }
+
+    /* 주간 학습 목표 & 기록 */
+    .weekly-goal-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: #334155; }
+    .weekly-goal-row select { padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12.5px; }
+    .progress-bar-bg { width: 100%; height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .progress-bar-fill { height: 100%; background: #2563eb; width: 0%; transition: width 0.3s ease; }
+    .week-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 10px; }
+    .day-pill { text-align: center; padding: 6px 2px; border-radius: 6px; font-size: 11px; font-weight: 700; background: #f1f5f9; color: #94a3b8; border: 1px solid #e2e8f0; }
+    .day-pill.done { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
 
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; margin-bottom: 10px; }
     .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 4px; }
     .stat-label { font-size: 11px; color: #64748b; font-weight: 600; }
-    .stat-num { font-size: 16px; font-weight: 800; color: #2563eb; margin-top: 2px; }
+    .stat-num { font-size: 15.5px; font-weight: 800; color: #2563eb; margin-top: 2px; }
 
+    .frequent-mistakes { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 6px; padding: 8px 10px; font-size: 12.5px; color: #9a3412; }
+    .mistake-chip { display: inline-block; background: #ffedd5; border: 1px solid #fdba74; padding: 2px 7px; border-radius: 99px; font-size: 11.5px; margin: 3px 3px 0 0; }
+
+    /* 표현 복습 퀴즈 */
+    .quiz-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; }
+    .quiz-prompt { font-size: 15px; font-weight: 800; color: #0f172a; margin: 6px 0 8px; line-height: 1.45; }
+    .quiz-sub { font-size: 12px; color: #64748b; margin-bottom: 8px; }
+    .quiz-answer { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 8px 10px; border-radius: 6px; font-size: 13.5px; margin-bottom: 8px; display: none; }
+    .quiz-actions { display: flex; gap: 6px; }
+    .quiz-actions button { flex: 1; }
+
+    /* 캘린더 연습 기록장 */
     .calendar-accordion-item { border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 6px; background: #fff; overflow: hidden; }
-    .calendar-header { background: #f1f5f9; padding: 10px 12px; font-size: 13.5px; font-weight: bold; color: #1e3a8a; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-    .calendar-header:hover { background: #e2e8f0; }
+    .calendar-header { background: #f1f5f9; padding: 10px 12px; font-size: 13px; font-weight: bold; color: #1e3a8a; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .calendar-body { padding: 10px; background: #fafafa; border-top: 1px solid #e2e8f0; display: none; }
     .calendar-body.active { display: block; }
 
-    .ba-group-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; margin-bottom: 10px; font-size: 13px; position: relative; }
-    .ba-after { color: #15803d; background: #dcfce7; padding: 6px 8px; border-radius: 4px; font-weight: bold; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-
-    .attempt-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 6px; overflow: hidden; }
-    .attempt-header { background: #e2e8f0; padding: 7px 10px; font-size: 12px; font-weight: bold; color: #334155; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-    .attempt-header:hover { background: #cbd5e1; }
-    .attempt-body { padding: 8px; background: #ffffff; border-top: 1px solid #e2e8f0; display: none; }
+    .ba-group-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 9px; margin-bottom: 8px; font-size: 12.5px; }
+    .ba-after { color: #15803d; background: #dcfce7; padding: 5px 8px; border-radius: 4px; font-weight: bold; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .attempt-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 5px; overflow: hidden; }
+    .attempt-header { background: #e2e8f0; padding: 6px 9px; font-size: 11.5px; font-weight: bold; color: #334155; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .attempt-body { padding: 8px; background: #ffffff; border-top: 1px solid #e2e8f0; display: none; font-size: 12px; }
     .attempt-body.active { display: block; }
 
-    .ba-before { color: #dc2626; background: #fee2e2; padding: 5px 7px; border-radius: 4px; margin-bottom: 6px; font-size: 12px; }
-    .ba-feedback { background: #f1f5f9; padding: 8px; border-radius: 4px; margin-top: 6px; font-size: 12px; color: #0f172a; line-height: 1.4; word-break: break-word; }
-
+    /* 표현집 */
     .input-row { display: flex; gap: 6px; margin-bottom: 6px; }
-    .input-row input { flex: 1; min-width: 0; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; }
+    .input-row input { flex: 1; min-width: 0; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
     .phrase-list { list-style: none; padding: 0; margin: 0; }
-    .phrase-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 5px; font-size: 13.5px; }
+    .phrase-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 5px; font-size: 13px; gap: 8px; }
+    .phrase-meta { font-size: 11px; color: #64748b; }
+    .badge-wrong { background: #fee2e2; color: #b91c1c; font-size: 10.5px; padding: 1px 6px; border-radius: 99px; font-weight: 700; margin-left: 4px; }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <h1>🗣️ 나만의 영어 말하기 앱 <span class="build-tag">v15</span></h1>
+  <h1>🗣️ 나만의 영어 말하기 앱 <span class="build-tag">v16</span></h1>
 
   <!-- API Key 설정 -->
   <div class="card">
@@ -87,53 +124,91 @@
     <div id="apiKeyStatus"></div>
   </div>
 
-  <!-- 입력 카드 -->
+  <!-- 연습 모드 선택 + 입력 -->
   <div class="card">
-    <div class="card-title">✍️ Today's Speaking & Practice</div>
-    <textarea id="journalInput" placeholder="오늘 말하고 싶은 문장을 음성(STT)으로 말하거나 적어보세요..."></textarea>
+    <div class="card-title">🎯 오늘의 연습 모드 & 말하기</div>
+    <div class="mode-tabs">
+      <button type="button" class="mode-btn active" data-mode="correction" onclick="setPracticeMode('correction')">✍️ 문장 교정</button>
+      <button type="button" class="mode-btn" data-mode="free" onclick="setPracticeMode('free')">💬 자유 말하기</button>
+      <button type="button" class="mode-btn" data-mode="pronunciation" onclick="setPracticeMode('pronunciation')">🔊 발음 연습</button>
+    </div>
+    <div id="modeDesc" class="mode-desc">문법과 자연스러운 표현 위주로 내가 쓴 문장을 깔끔하게 다듬어 줘요.</div>
+
+    <textarea id="journalInput" placeholder="오늘 말하고 싶은 영어 문장을 음성(STT)으로 말하거나 적어보세요..."></textarea>
 
     <div class="btn-group">
-      <button id="sttBtn" class="btn-secondary" onclick="toggleSTT()">🎙️ 음성으로 입력 시작 (STT)</button>
-      <button id="recBtn" class="btn-danger" onclick="toggleRecord()">🔴 내 발음 녹음 & AI 발음 분석</button>
+      <button id="sttBtn" class="btn-secondary" onclick="toggleSTT()">🎙️ 음성 입력 (STT)</button>
+      <button id="recBtn" class="btn-danger" onclick="toggleRecord()">🔴 발음 녹음 분석</button>
     </div>
     <audio id="audioPlayer" controls style="display:none;"></audio>
 
-    <div style="margin-top: 8px;">
-      <button id="submitBtn" class="btn-primary" onclick="getAIFeedback()">Submit & Get Feedback</button>
+    <div style="margin-top: 6px;">
+      <button id="submitBtn" class="btn-primary" onclick="getAIFeedback()">피드백 받기</button>
     </div>
   </div>
 
-  <!-- AI 피드백 및 연동 패널 -->
+  <!-- 수정 전·후 비교 & 짧고 실행 가능한 피드백 -->
   <div class="card">
-    <div class="card-title">💡 AI Feedback & Retry</div>
-    <div id="resultBox" class="result-box">음성 입력 후 피드백을 요청해보세요.</div>
+    <div class="card-title">
+      <span>💡 비교 & 핵심 피드백</span>
+      <span id="currentModeBadge" style="font-size:11px; color:#2563eb; background:#eff6ff; padding:2px 7px; border-radius:99px;">문장 교정</span>
+    </div>
+    <div id="resultBox">
+      <div class="result-placeholder">문장을 입력하거나 녹음하면 수정 전·후 비교와 핵심 피드백 3줄이 표시돼요.</div>
+    </div>
 
     <div id="feedbackActionPanel" class="feedback-action-panel">
-      <div style="font-size: 12.5px; font-weight: bold; color: #1e3a8a; margin-bottom: 6px;">✨ 추천 교정 문장으로 연습하기</div>
       <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
         <span style="font-size: 12px;">속도:</span>
         <input type="range" id="speechRate" min="0.5" max="1.5" step="0.1" value="1.0" style="flex: 1; height: 16px;">
-        <span id="rateVal" style="font-size: 12px; width: 30px;">1.0x</span>
+        <span id="rateVal" style="font-size: 12px; width: 32px;">1.0x</span>
       </div>
       <div style="display: flex; gap: 6px; margin-bottom: 6px;">
         <button class="btn-secondary" style="flex: 1;" onclick="speakTargetText()">🔊 원어민 듣기</button>
-        <button class="btn-accent" style="flex: 1;" onclick="applyAndRetry()">🔄 교정문장 재말하기</button>
+        <button class="btn-accent" style="flex: 1;" onclick="applyAndRetry()">🔄 다시 말해 보기</button>
       </div>
-      <button class="btn-success" style="width: 100%; font-size: 13px;" onclick="addCurrentToPhraseBook()">⭐ My Phrase Book에 교정문장/표현 저장</button>
+      <button class="btn-success" style="width: 100%; font-size: 13px;" onclick="addCurrentToPhraseBook()">⭐ 표현집에 저장 (퀴즈 자동 등록)</button>
     </div>
   </div>
 
-  <!-- 성장 리포트 & 교정 포인트 -->
+  <!-- 표현 복습 퀴즈 -->
   <div class="card">
-    <div class="card-title">📈 My Speaking Growth</div>
+    <div class="card-title">
+      <span>🧠 표현 복습 퀴즈</span>
+      <button class="btn-secondary" style="font-size: 11px; padding: 3px 8px;" onclick="nextQuizQuestion()">다음 문제</button>
+    </div>
+    <div id="quizContainer" class="quiz-box">
+      <div style="font-size: 12.5px; color: #64748b; text-align: center;">표현집에 문장을 저장하면 빈칸/뜻 맞히기 퀴즈가 시작돼요.</div>
+    </div>
+  </div>
+
+  <!-- 주간 학습 목표와 기록 -->
+  <div class="card">
+    <div class="card-title">📈 주간 학습 목표와 기록</div>
+    <div class="weekly-goal-row">
+      <span id="weeklyProgressText">이번 주 0 / 5일 달성</span>
+      <label style="font-weight: 500; font-size: 12px;">목표:
+        <select id="weeklyGoalSelect" onchange="saveWeeklyGoal(this.value)">
+          <option value="3">주 3일</option>
+          <option value="4">주 4일</option>
+          <option value="5" selected>주 5일</option>
+          <option value="7">주 7일</option>
+        </select>
+      </label>
+    </div>
+    <div class="progress-bar-bg">
+      <div id="weeklyProgressBar" class="progress-bar-fill"></div>
+    </div>
+    <div id="weekDaysRow" class="week-days"></div>
+
     <div class="stats-grid">
       <div class="stat-box">
-        <div class="stat-label">말한 문장 수</div>
-        <div id="statSentenceCount" class="stat-num">0개</div>
+        <div class="stat-label">총 연습 횟수</div>
+        <div id="statSentenceCount" class="stat-num">0회</div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">발음 분석 횟수</div>
-        <div id="statAudioCount" class="stat-num">0회</div>
+        <div class="stat-label">다시 말한 횟수</div>
+        <div id="statRetryCount" class="stat-num">0회</div>
       </div>
       <div class="stat-box">
         <div class="stat-label">저장된 표현</div>
@@ -141,31 +216,29 @@
       </div>
     </div>
 
-    <div style="margin-top: 8px; border-top: 1px solid #f1f5f9; padding-top: 8px;">
-      <div style="font-size: 13px; font-weight: bold; color: #334155; margin-bottom: 4px;">🔍 이번 달 집중 교정 포인트</div>
-      <div class="input-row">
-        <input type="text" id="habitInput" placeholder="예: 전치사 오류 표현 익히기...">
-        <button class="btn-secondary" style="font-size: 12px; padding: 6px 10px;" onclick="saveHabitNote()">저장</button>
-      </div>
-      <div id="habitDisplay" style="font-size: 12.5px; color: #2563eb; background: #eff6ff; padding: 6px 8px; border-radius: 6px; display: none;"></div>
+    <div class="frequent-mistakes">
+      <div style="font-weight: 700; margin-bottom: 2px;">🔁 자주 틀린 표현 / 연습 포인트</div>
+      <div id="frequentMistakesBox">아직 기록이 없어요. 퀴즈에서 틀리거나 교정받은 표현이 여기에 모여요.</div>
     </div>
   </div>
 
   <!-- 캘린더 연습 기록장 -->
   <div class="card">
     <div class="card-title">
-      <span>📅 캘린더 연습 기록장 (최근 30개 자동 보존)</span>
-      <button class="btn-secondary" style="font-size: 11px; padding: 2px 6px;" onclick="clearCalendarRecords()">전체 초기화</button>
+      <span>📅 연습 기록장 (최근 30개 자동 보존)</span>
+      <button class="btn-secondary" style="font-size: 11px; padding: 2px 6px;" onclick="clearCalendarRecords()">초기화</button>
     </div>
-    <div style="font-size: 12px; color: #64748b; margin-bottom: 8px;">오래된 기록은 자동 정리되며, 항목을 클릭해 상세 피드백을 볼 수 있습니다.</div>
-    <div id="baContainer" style="margin-top: 10px;"></div>
+    <div id="baContainer"></div>
   </div>
 
   <!-- 나만의 표현집 -->
   <div class="card">
     <div class="card-title">📂 My Phrase Book</div>
     <div class="input-row">
-      <input type="text" id="manualPhrase" placeholder="기억하고 싶은 표현 입력…">
+      <input type="text" id="manualPhraseEn" placeholder="영어 표현 입력...">
+    </div>
+    <div class="input-row">
+      <input type="text" id="manualPhraseKo" placeholder="뜻(한국어) 입력 (선택)">
       <button class="btn-secondary" onclick="addPhraseManual()">+ 추가</button>
     </div>
     <ul id="phraseList" class="phrase-list"></ul>
@@ -174,6 +247,35 @@
 
 <script>
   let apiKey = '';
+  let currentMode = localStorage.getItem('practice_mode') || 'correction';
+
+  const MODE_INFO = {
+    correction: {
+      label: '문장 교정',
+      desc: '문법과 자연스러운 표현 위주로 내가 쓴 문장을 깔끔하게 다듬어 줘요.',
+      instruction: '문장 교정 모드입니다. 초보자도 이해하기 쉽게 문법·어순·자연스러운 표현 차이를 짚어주세요.'
+    },
+    free: {
+      label: '자유 말하기',
+      desc: '말을 끊기지 않고 이어가는 데 집중하고, 더 자연스러운 구어 표현 1가지만 추천해요.',
+      instruction: '자유 말하기 모드입니다. 의사소통이 된 점을 먼저 칭찬하고, 원어민처럼 들리게 하는 쉬운 표현 1가지만 제안하세요.'
+    },
+    pronunciation: {
+      label: '발음 연습',
+      desc: '녹음이나 문장에서 강세·연음·헷갈리기 쉬운 소리 1가지만 짧게 짚어줘요.',
+      instruction: '발음 연습 모드입니다. 강세, 끊어 읽기, 리듬, 헷갈리는 발음 중 가장 중요한 1가지만 쉽게 알려주세요.'
+    }
+  };
+
+  function setPracticeMode(mode) {
+    currentMode = mode;
+    localStorage.setItem('practice_mode', mode);
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mode === mode);
+    });
+    document.getElementById('modeDesc').textContent = MODE_INFO[mode].desc;
+    document.getElementById('currentModeBadge').textContent = MODE_INFO[mode].label;
+  }
 
   function getActiveApiKey() {
     const inputVal = document.getElementById('apiKeyInput').value.trim();
@@ -188,52 +290,47 @@
       apiKey = savedKey;
       document.getElementById('apiKeyInput').value = savedKey;
       statusEl.style.color = '#15803d';
-      statusEl.textContent = '✅ API Key가 로컬에 안전하게 저장되어 있습니다.';
+      statusEl.textContent = '✅ API Key가 저장되어 있어요.';
     } else {
       statusEl.style.color = '#d97706';
-      statusEl.textContent = '💡 API Key를 입력하면 즉시 사용할 수 있습니다.';
+      statusEl.textContent = '💡 API Key를 입력하면 바로 사용할 수 있어요.';
     }
   }
 
   function handleApiKeyInput(val) {
     apiKey = val.trim();
     const statusEl = document.getElementById('apiKeyStatus');
-    if (apiKey) {
-      statusEl.style.color = '#15803d';
-      statusEl.textContent = '✅ API Key가 입력되었습니다.';
-    } else {
-      statusEl.style.color = '#dc2626';
-      statusEl.textContent = '⚠️ API Key를 입력해 주세요.';
-    }
+    statusEl.style.color = apiKey ? '#15803d' : '#dc2626';
+    statusEl.textContent = apiKey ? '✅ API Key가 입력되었어요.' : '⚠️ API Key를 입력해 주세요.';
   }
 
   function saveApiKey() {
     const key = document.getElementById('apiKeyInput').value.trim();
-    if (!key) {
-      alert('API Key를 입력해 주세요.');
-      return;
-    }
+    if (!key) return alert('API Key를 입력해 주세요.');
     apiKey = key;
-    try {
-      localStorage.setItem('gemini_api_key', key);
-      alert('API Key가 성공적으로 저장되었습니다!');
-    } catch (e) {
-      alert('브라우저 저장 공간이 부족합니다.');
-    }
+    try { localStorage.setItem('gemini_api_key', key); } catch (e) {}
     checkApiKeyStatus();
+    alert('API Key가 저장되었습니다.');
   }
 
-  function formatMarkdown(text) {
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function cleanSentence(text) {
     if (!text) return '';
-    return text
-      .replace(/^### (.*$)/gim, '<h3>$1</h3>')
-      .replace(/^## (.*$)/gim, '<h3>$1</h3>')
-      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-      .replace(/\*(.*?)\*/g, '<em>$1</em>')
-      .replace(/^- (.*$)/gim, '<li>$1</li>')
-      .replace(/^\d+\. (.*$)/gim, '<li>$1</li>')
-      .replace(/\n\n/g, '<br>')
-      .replace(/\n/g, '<br>');
+    let cleaned = text.replace(/[*#_[\]]/g, '').trim();
+    if (cleaned.length > 0) cleaned = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+    return cleaned.replace(/([.?!]\s+)([a-z])/g, (m, p1, p2) => p1 + p2.toUpperCase());
+  }
+
+  function getTodayDateString() {
+    const now = new Date();
+    return `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
   }
 
   async function callGeminiAPI(payload) {
@@ -249,7 +346,7 @@
         body: JSON.stringify(payload)
       });
     } catch (e) {
-      throw new Error('네트워크 연결에 실패했습니다. 인터넷 연결을 확인해 주세요.');
+      throw new Error('네트워크 연결에 실패했습니다. 인터넷을 확인해 주세요.');
     }
     let data;
     try {
@@ -259,98 +356,178 @@
     }
     if (!response.ok || data.error) {
       const code = data.error?.code || response.status, msg = data.error?.message || '';
-      if (code === 429) throw new Error('API 사용 한도(429)에 도달했습니다. 잠시 기다린 뒤 Google AI Studio에서 프로젝트 할당량을 확인해 주세요.');
-      if (code === 400) throw new Error('요청 또는 오디오 형식이 지원되지 않습니다. 텍스트 입력으로 다시 시도해 주세요.');
+      if (code === 429) throw new Error('API 사용 한도(429)에 도달했습니다. 잠시 후 다시 시도해 주세요.');
+      if (code === 400) throw new Error('요청 또는 오디오 형식이 지원되지 않습니다. 텍스트로 시도해 주세요.');
       if (code === 403) throw new Error('API 키 권한 또는 프로젝트 설정을 확인해 주세요.');
       if (code === 503) throw new Error('Google AI 서버가 바쁩니다. 잠시 후 다시 시도해 주세요.');
       throw new Error(`Google AI 오류 (${code}): ${msg || '요청을 처리하지 못했습니다.'}`);
     }
     const result = data.candidates?.[0]?.content?.parts?.find(p => p.text)?.text;
-    if (!result) throw new Error('AI 응답이 비어 있습니다. 잠시 후 다시 시도해 주세요.');
+    if (!result) throw new Error('AI 응답이 비어 있습니다.');
     return result;
   }
 
-  function cleanSentence(text) {
-    if (!text) return '';
-    let cleaned = text.replace(/[*#_[\]]/g, '').trim();
-    if (cleaned.length > 0) {
-      cleaned = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
-    }
-    return cleaned.replace(/([.?!]\s+)([a-z])/g, (match, p1, p2) => p1 + p2.toUpperCase());
-  }
-
-  function getTodayDateString() {
-    const now = new Date();
-    return `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
-  }
-
+  // 데이터 로드 & 호환 처리
   let sentenceCount = parseInt(localStorage.getItem('stat_sentence_count') || '0');
-  let audioCount = parseInt(localStorage.getItem('stat_audio_count') || '0');
+  let retryCount = parseInt(localStorage.getItem('stat_retry_count') || '0');
+  let weeklyGoal = parseInt(localStorage.getItem('weekly_goal') || '5');
   let baList = [];
+  try { baList = JSON.parse(localStorage.getItem('ba_records') || '[]'); } catch (e) { baList = []; }
 
-  try {
-    baList = JSON.parse(localStorage.getItem('ba_records') || '[]');
-  } catch (e) {
-    baList = [];
+  let rawPhrases = [];
+  try { rawPhrases = JSON.parse(localStorage.getItem('my_phrases') || '[]'); } catch (e) { rawPhrases = []; }
+  let phrases = rawPhrases.map(p => typeof p === 'string'
+    ? { text: p, meaning: '', wrongCount: 0, correctCount: 0 }
+    : { text: p.text || '', meaning: p.meaning || '', wrongCount: p.wrongCount || 0, correctCount: p.correctCount || 0 }
+  ).filter(p => p.text);
+
+  let mistakeMap = {};
+  try { mistakeMap = JSON.parse(localStorage.getItem('frequent_mistakes') || '{}'); } catch (e) { mistakeMap = {}; }
+
+  let lastParsed = null;
+  let currentQuizItem = null;
+  let quizType = 'blank';
+
+  function savePhrases() {
+    try { localStorage.setItem('my_phrases', JSON.stringify(phrases)); } catch (e) {}
   }
 
-  let phrases = JSON.parse(localStorage.getItem('my_phrases') || '[]');
-  let habitNote = localStorage.getItem('habit_note') || '';
+  function recordMistake(label) {
+    const clean = (label || '').trim();
+    if (!clean) return;
+    mistakeMap[clean] = (mistakeMap[clean] || 0) + 1;
+    try { localStorage.setItem('frequent_mistakes', JSON.stringify(mistakeMap)); } catch (e) {}
+  }
 
-  let lastAnalyzedBeforeText = '';
-  let lastSuggestedAfterText = '';
-  let lastLatestFeedback = '';
+  function saveWeeklyGoal(val) {
+    weeklyGoal = parseInt(val) || 5;
+    try { localStorage.setItem('weekly_goal', weeklyGoal); } catch (e) {}
+    renderWeeklyStats();
+  }
 
-  function incrementSentenceCount() {
-    sentenceCount++;
-    try { localStorage.setItem('stat_sentence_count', sentenceCount); } catch (e) {}
-    updateDashboard();
+  function getStartOfWeek(d) {
+    const date = new Date(d);
+    const day = date.getDay(); // 0=일, 1=월
+    const diff = day === 0 ? -6 : 1 - day;
+    date.setDate(date.getDate() + diff);
+    date.setHours(0, 0, 0, 0);
+    return date;
+  }
+
+  function renderWeeklyStats() {
+    const goalSelect = document.getElementById('weeklyGoalSelect');
+    if (goalSelect) goalSelect.value = String(weeklyGoal);
+
+    const practicedSet = new Set(baList.map(r => r.date));
+    const start = getStartOfWeek(new Date());
+    const dayNames = ['월', '화', '수', '목', '금', '토', '일'];
+    let doneCount = 0;
+    let html = '';
+
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      const key = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+      const isDone = practicedSet.has(key);
+      if (isDone) doneCount++;
+      html += `<div class="day-pill ${isDone ? 'done' : ''}">${dayNames[i]}<br>${isDone ? '●' : '·'}</div>`;
+    }
+
+    document.getElementById('weekDaysRow').innerHTML = html;
+    document.getElementById('weeklyProgressText').textContent = `이번 주 ${doneCount} / ${weeklyGoal}일 달성`;
+    const pct = Math.min(100, Math.round((doneCount / weeklyGoal) * 100));
+    document.getElementById('weeklyProgressBar').style.width = `${pct}%`;
+
+    const entries = Object.entries(mistakeMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const box = document.getElementById('frequentMistakesBox');
+    if (entries.length === 0) {
+      box.textContent = '아직 기록이 없어요. 퀴즈에서 틀리거나 교정받은 표현이 여기에 모여요.';
+    } else {
+      box.innerHTML = entries.map(([k, v]) => `<span class="mistake-chip">${escapeHtml(k)} (${v})</span>`).join('');
+    }
   }
 
   function updateDashboard() {
-    document.getElementById('statSentenceCount').textContent = sentenceCount + '개';
-    document.getElementById('statAudioCount').textContent = audioCount + '회';
+    document.getElementById('statSentenceCount').textContent = sentenceCount + '회';
+    document.getElementById('statRetryCount').textContent = retryCount + '회';
     document.getElementById('statPhraseCount').textContent = phrases.length + '개';
-
-    if (habitNote) {
-      const display = document.getElementById('habitDisplay');
-      display.style.display = 'block';
-      display.textContent = '🎯 ' + habitNote;
-    }
+    renderWeeklyStats();
     renderBACards();
     renderPhrases();
   }
 
-  function saveHabitNote() {
-    const input = document.getElementById('habitInput').value.trim();
-    if (input) {
-      habitNote = input;
-      try { localStorage.setItem('habit_note', habitNote); } catch (e) {}
-      document.getElementById('habitInput').value = '';
-      updateDashboard();
+  // AI 응답 파싱 (JSON 우선, 실패 시 기본 구조)
+  function parseFeedbackJSON(rawText, fallbackBefore) {
+    const cleaned = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+    const first = cleaned.indexOf('{');
+    const last = cleaned.lastIndexOf('}');
+    if (first !== -1 && last > first) {
+      try {
+        const obj = JSON.parse(cleaned.slice(first, last + 1));
+        return {
+          before: cleanSentence(obj.before || fallbackBefore),
+          after: cleanSentence(obj.after || fallbackBefore),
+          meaning: (obj.meaning || '').trim(),
+          changeReason: (obj.changeReason || '자연스러운 영어 어순과 표현으로 다듬었어요.').trim(),
+          goodPoint: (obj.goodPoint || '뜻이 분명하게 전달되었어요.').trim(),
+          fixPoint: (obj.fixPoint || '바뀐 표현을 소리 내어 한 번 더 읽어보세요.').trim(),
+          retrySentence: cleanSentence(obj.retrySentence || obj.after || fallbackBefore)
+        };
+      } catch (e) {}
     }
+    return {
+      before: cleanSentence(fallbackBefore),
+      after: cleanSentence(fallbackBefore),
+      meaning: '',
+      changeReason: rawText.trim().slice(0, 140),
+      goodPoint: '문장을 끝까지 표현해 보았어요.',
+      fixPoint: '다시 짧고 쉬운 문장으로 말해 보세요.',
+      retrySentence: cleanSentence(fallbackBefore)
+    };
   }
 
-  function addFullRecord(before, after, feedback) {
-    const dateStr = getTodayDateString();
-    const newRecord = {
+  function renderFeedbackCard(item) {
+    const box = document.getElementById('resultBox');
+    box.innerHTML = `
+      <div class="compare-grid">
+        <div class="compare-box compare-before">
+          <span class="compare-label">수정 전 (내가 쓴 문장)</span>
+          ${escapeHtml(item.before)}
+        </div>
+        <div class="compare-box compare-after">
+          <span class="compare-label">수정 후 (교정 문장)</span>
+          ${escapeHtml(item.after)}
+        </div>
+      </div>
+      <div class="change-note">
+        <strong>바뀐 부분·이유:</strong> ${escapeHtml(item.changeReason)}
+        ${item.meaning ? `<br><strong>뜻:</strong> ${escapeHtml(item.meaning)}` : ''}
+      </div>
+      <div class="mini-fb-list">
+        <div class="mini-fb-item fb-good"><strong>잘한 점 1개:</strong> ${escapeHtml(item.goodPoint)}</div>
+        <div class="mini-fb-item fb-fix"><strong>고칠 점 1개:</strong> ${escapeHtml(item.fixPoint)}</div>
+        <div class="mini-fb-item fb-retry"><strong>다시 말해 볼 문장:</strong> ${escapeHtml(item.retrySentence)}</div>
+      </div>
+    `;
+  }
+
+  function addFullRecord(parsed, mode) {
+    const record = {
       id: Date.now(),
-      date: dateStr,
-      before: before || '(텍스트 입력)',
-      after: after || before,
-      feedback: feedback || ''
+      date: getTodayDateString(),
+      mode: mode || currentMode,
+      before: parsed.before,
+      after: parsed.after,
+      changeReason: parsed.changeReason,
+      goodPoint: parsed.goodPoint,
+      fixPoint: parsed.fixPoint,
+      retrySentence: parsed.retrySentence
     };
-
-    baList.unshift(newRecord);
-    if (baList.length > 30) {
-      baList = baList.slice(0, 30);
-    }
-
-    try {
-      localStorage.setItem('ba_records', JSON.stringify(baList));
-    } catch (e) {
-      baList = baList.slice(0, 15);
-      try { localStorage.setItem('ba_records', JSON.stringify(baList)); } catch (err) {}
+    baList.unshift(record);
+    if (baList.length > 30) baList = baList.slice(0, 30);
+    try { localStorage.setItem('ba_records', JSON.stringify(baList)); } catch (e) {}
+    if (parsed.before.toLowerCase() !== parsed.after.toLowerCase()) {
+      recordMistake(parsed.after);
     }
     updateDashboard();
   }
@@ -362,7 +539,7 @@
   }
 
   function clearCalendarRecords() {
-    if (confirm('캘린더에 저장된 모든 기록을 삭제하시겠습니까?')) {
+    if (confirm('연습 기록장의 모든 기록을 삭제할까요?')) {
       baList = [];
       localStorage.removeItem('ba_records');
       updateDashboard();
@@ -371,69 +548,55 @@
 
   function renderBACards() {
     const container = document.getElementById('baContainer');
-    if (!container) return;
-
     if (baList.length === 0) {
-      container.innerHTML = '<div style="font-size: 12.5px; color: #94a3b8; text-align: center; padding: 10px;">아직 저장된 기록이 없습니다. 피드백을 받아보세요!</div>';
+      container.innerHTML = '<div style="font-size:12.5px; color:#94a3b8; text-align:center; padding:8px;">아직 저장된 연습 기록이 없어요.</div>';
       return;
     }
 
     const byDate = {};
     baList.forEach(item => {
-      const dateKey = item.date || getTodayDateString();
-      if (!byDate[dateKey]) byDate[dateKey] = [];
-      byDate[dateKey].push(item);
+      const k = item.date || getTodayDateString();
+      if (!byDate[k]) byDate[k] = [];
+      byDate[k].push(item);
     });
 
-    let html = '';
     const dateKeys = Object.keys(byDate);
-
-    dateKeys.forEach((dateKey, idx) => {
-      const dateRecords = byDate[dateKey];
-      const isOpen = idx === 0 ? 'active' : '';
-
+    container.innerHTML = dateKeys.map((dateKey, idx) => {
+      const recs = byDate[dateKey];
       const bySentence = {};
-      dateRecords.forEach(rec => {
-        const keyText = (rec.after || rec.before || '').trim().toLowerCase();
-        if (!bySentence[keyText]) {
-          bySentence[keyText] = {
-            afterText: rec.after || rec.before,
-            attempts: []
-          };
-        }
-        bySentence[keyText].attempts.push(rec);
+      recs.forEach(r => {
+        const key = (r.after || r.before || '').toLowerCase();
+        if (!bySentence[key]) bySentence[key] = { afterText: r.after || r.before, attempts: [] };
+        bySentence[key].attempts.push(r);
       });
+      const groups = Object.values(bySentence);
 
-      const sentenceGroups = Object.values(bySentence);
-
-      html += `
+      return `
         <div class="calendar-accordion-item">
-          <div class="calendar-header" onclick="toggleAccordion(this)">
-            <span>📅 ${dateKey} (문장 섹션 ${sentenceGroups.length}개)</span>
-            <span style="font-size: 12px; color: #64748b;">▼</span>
+          <div class="calendar-header" onclick="this.nextElementSibling.classList.toggle('active')">
+            <span>📅 ${dateKey} (문장 ${groups.length}개 · ${recs.length}회)</span>
+            <span style="font-size:11px; color:#64748b;">▼</span>
           </div>
-          <div class="calendar-body ${isOpen}">
-            ${sentenceGroups.map(group => `
+          <div class="calendar-body ${idx === 0 ? 'active' : ''}">
+            ${groups.map(g => `
               <div class="ba-group-card">
                 <div class="ba-after">
-                  <span style="font-size: 13px;">🟢 교정 목표: ${group.afterText}</span>
-                  <button class="btn-secondary" style="font-size: 10px; padding: 2px 6px;" onclick="addSpecificPhrase('${encodeURIComponent(group.afterText)}')">⭐ 표현집</button>
+                  <span>🟢 ${escapeHtml(g.afterText)}</span>
+                  <button class="btn-secondary" style="font-size:10px; padding:2px 6px; flex-shrink:0;" onclick="addSpecificPhrase('${encodeURIComponent(g.afterText)}')">⭐ 저장</button>
                 </div>
-
-                <div style="font-size: 11.5px; font-weight: bold; color: #64748b; margin-bottom: 4px;">📝 시도 및 피드백 이력 (${group.attempts.length}회 - 클릭하여 펼치기)</div>
-
-                ${group.attempts.map((att, attIdx) => `
+                ${g.attempts.map((att, aIdx) => `
                   <div class="attempt-item">
-                    <div class="attempt-header" onclick="toggleAttempt(this)">
-                      <span>시도 #${group.attempts.length - attIdx}: "${(att.before || '').substring(0, 25)}..."</span>
-                      <span style="font-size: 11px; color: #64748b;">상세보기 ▼</span>
+                    <div class="attempt-header" onclick="this.nextElementSibling.classList.toggle('active')">
+                      <span>#${g.attempts.length - aIdx} [${MODE_INFO[att.mode]?.label || '교정'}] ${escapeHtml((att.before || '').slice(0, 22))}</span>
+                      <span style="font-size:10.5px;">보기 ▼</span>
                     </div>
                     <div class="attempt-body">
-                      <div style="display: flex; justify-content: flex-end; margin-bottom: 4px;">
-                        <span style="cursor: pointer; font-size: 10.5px; color: #ef4444; font-weight: bold;" onclick="deleteSingleAttempt(${att.id})">이력 삭제</span>
+                      <div style="text-align:right; margin-bottom:4px;">
+                        <span style="color:#ef4444; font-weight:bold; cursor:pointer;" onclick="deleteSingleAttempt(${att.id})">삭제</span>
                       </div>
-                      <div class="ba-before">🔴 내가 말한 문장: ${att.before}</div>
-                      ${att.feedback ? `<div class="ba-feedback">💡 <strong>AI 피드백 및 분석:</strong><br>${formatMarkdown(att.feedback)}</div>` : ''}
+                      <div><strong>수정 전:</strong> ${escapeHtml(att.before)}</div>
+                      <div><strong>이유:</strong> ${escapeHtml(att.changeReason || att.feedback || '')}</div>
+                      ${att.fixPoint ? `<div><strong>고칠 점:</strong> ${escapeHtml(att.fixPoint)}</div>` : ''}
                     </div>
                   </div>
                 `).join('')}
@@ -442,80 +605,71 @@
           </div>
         </div>
       `;
-    });
-
-    container.innerHTML = html;
+    }).join('');
   }
 
-  function toggleAccordion(headerEl) {
-    const bodyEl = headerEl.nextElementSibling;
-    bodyEl.classList.toggle('active');
-  }
+  function buildPrompt(userText, isAudio) {
+    const modeInst = MODE_INFO[currentMode].instruction;
+    const sourceLine = isAudio
+      ? '첨부된 영어 음성을 듣고 화자가 말한 문장을 먼저 받아적은 뒤 분석하세요.'
+      : `사용자가 입력한 영어 문장: "${userText}"`;
 
-  function toggleAttempt(headerEl) {
-    const bodyEl = headerEl.nextElementSibling;
-    bodyEl.classList.toggle('active');
+    return `${sourceLine}
+${modeInst}
+영어 초보자 기준으로 아주 짧고 쉬운 한국어로 답하세요.
+반드시 아래 JSON 형식으로만 응답하세요(설명이나 마크다운 코드블록 없이 JSON만):
+{
+  "before": "사용자가 말하거나 쓴 원문 영어 문장",
+  "after": "자연스럽게 고친 영어 문장 1개",
+  "meaning": "교정 문장의 자연스러운 한국어 뜻 1줄",
+  "changeReason": "바뀐 부분과 이유를 1~2문장으로 쉽게 설명",
+  "goodPoint": "잘한 점 딱 1개 (1문장)",
+  "fixPoint": "고칠 점 딱 1개 (1문장)",
+  "retrySentence": "소리 내어 다시 말해 볼 쉬운 영어 문장 1개"
+}`;
   }
 
   async function getAIFeedback() {
     const text = cleanSentence(document.getElementById('journalInput').value);
     if (!text) return alert('문장을 입력하거나 음성으로 말해 주세요.');
 
-    lastAnalyzedBeforeText = text;
-    incrementSentenceCount();
+    sentenceCount++;
+    try { localStorage.setItem('stat_sentence_count', sentenceCount); } catch (e) {}
 
     const btn = document.getElementById('submitBtn');
     const resultBox = document.getElementById('resultBox');
     const actionPanel = document.getElementById('feedbackActionPanel');
-
     btn.disabled = true;
-    btn.textContent = 'AI 분석 중...';
-    resultBox.innerHTML = 'AI가 피드백을 작성하고 있습니다...';
+    btn.textContent = '분석 중...';
+    resultBox.innerHTML = '<div class="result-placeholder">수정 전·후 비교와 핵심 피드백을 만들고 있어요...</div>';
     actionPanel.style.display = 'none';
 
-    const promptText = `사용자가 작성한 영문장: "${text}"
-
-위 문장을 분석하여 한국어로 피드백을 제공해 주세요.
-반드시 아래 규칙을 지켜주세요:
-1. 첫 줄에 정확히 'SUGGESTED: [가장 자연스럽고 매끄러운 교정 영문장]' 형식으로 한 줄만 적어주세요 (마크다운 별표 기호 사용 금지).
-2. 그 아래부터는 상세한 교정 이유, 발음 포인트, 강세 및 뉘앙스를 한국어로 작성해 주세요.`;
-
     try {
-      const rawResponse = await callGeminiAPI({ contents: [{ parts: [{ text: promptText }] }] });
-
-      const match = rawResponse.match(/SUGGESTED:\s*(.*)/i);
-      if (match && match[1]) {
-        lastSuggestedAfterText = cleanSentence(match[1]);
-      } else {
-        lastSuggestedAfterText = text;
-      }
-
-      const cleanResponse = rawResponse.replace(/SUGGESTED:.*(\r?\n|$)/i, '');
-      lastLatestFeedback = cleanResponse;
-      resultBox.innerHTML = formatMarkdown(cleanResponse);
+      const raw = await callGeminiAPI({ contents: [{ parts: [{ text: buildPrompt(text, false) }] }] });
+      const parsed = parseFeedbackJSON(raw, text);
+      lastParsed = parsed;
+      renderFeedbackCard(parsed);
       actionPanel.style.display = 'block';
-
-      addFullRecord(lastAnalyzedBeforeText, lastSuggestedAfterText, cleanResponse);
+      addFullRecord(parsed, currentMode);
     } catch (err) {
-      resultBox.innerText = err.message;
-      addFullRecord(lastAnalyzedBeforeText, lastAnalyzedBeforeText, 'API 요청 오류 발생 (기록 보존)');
+      resultBox.innerHTML = `<div class="result-placeholder" style="color:#b91c1c;">${escapeHtml(err.message)}</div>`;
     } finally {
-      setTimeout(() => {
-        btn.disabled = false;
-        btn.textContent = 'Submit & Get Feedback';
-      }, 1000);
+      btn.disabled = false;
+      btn.textContent = '피드백 받기';
     }
   }
 
   async function applyAndRetry() {
-    if (!lastSuggestedAfterText) {
-      return alert('먼저 AI 피드백을 받아주세요!');
-    }
-    document.getElementById('journalInput').value = lastSuggestedAfterText;
+    if (!lastParsed) return alert('먼저 피드백을 받아주세요.');
+    retryCount++;
+    try { localStorage.setItem('stat_retry_count', retryCount); } catch (e) {}
+    document.getElementById('journalInput').value = lastParsed.retrySentence || lastParsed.after;
+    updateDashboard();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     await startDirectRecording();
   }
 
+  // STT
   let recognition, isRecognizing = false;
   if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -523,7 +677,6 @@
     recognition.continuous = true;
     recognition.lang = 'en-US';
     recognition.interimResults = false;
-
     recognition.onresult = (event) => {
       let transcript = '';
       for (let i = event.resultIndex; i < event.results.length; ++i) {
@@ -531,36 +684,34 @@
       }
       transcript = cleanSentence(transcript);
       if (!transcript) return;
-
-      const textarea = document.getElementById('journalInput');
-      let currentText = textarea.value.trim();
-      textarea.value = currentText === '' ? transcript : currentText + ' ' + transcript;
+      const ta = document.getElementById('journalInput');
+      ta.value = ta.value.trim() ? `${ta.value.trim()} ${transcript}` : transcript;
     };
   }
 
   function toggleSTT() {
-    if (!recognition) return alert('브라우저가 음성 인식을 지원하지 않습니다.');
+    if (!recognition) return alert('이 브라우저는 음성 인식을 지원하지 않아요.');
     const btn = document.getElementById('sttBtn');
     if (isRecognizing) {
       recognition.stop();
-      btn.textContent = '🎙️ 음성으로 입력 시작 (STT)';
+      btn.textContent = '🎙️ 음성 입력 (STT)';
       isRecognizing = false;
     } else {
       try {
         recognition.start();
-        btn.textContent = '⏹️ 음성 인식 중지';
+        btn.textContent = '⏹️ 입력 중지';
         isRecognizing = true;
       } catch (e) { alert('마이크 권한을 확인해 주세요.'); }
     }
   }
 
+  // 녹음 분석
   let mediaRecorder, audioChunks = [];
-
   async function toggleRecord() {
     const btn = document.getElementById('recBtn');
     if (mediaRecorder && mediaRecorder.state === 'recording') {
       mediaRecorder.stop();
-      btn.textContent = '🔴 내 발음 녹음 & AI 발음 분석';
+      btn.textContent = '🔴 발음 녹음 분석';
       btn.className = 'btn-danger';
       return;
     }
@@ -570,73 +721,51 @@
   async function startDirectRecording() {
     const btn = document.getElementById('recBtn');
     const player = document.getElementById('audioPlayer');
-
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaRecorder = new MediaRecorder(stream);
       audioChunks = [];
       mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-
       mediaRecorder.onstop = async () => {
         const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-
         const reader = new FileReader();
         reader.readAsDataURL(audioBlob);
         reader.onloadend = async () => {
           player.src = reader.result;
           player.style.display = 'block';
-
-          audioCount++;
-          try { localStorage.setItem('stat_audio_count', audioCount); } catch (e) {}
-          updateDashboard();
-
           await analyzeAudioPronunciation(audioBlob, reader.result);
         };
       };
-
       mediaRecorder.start();
-      btn.textContent = '⏹️ 녹음 중지 및 발음 분석';
+      btn.textContent = '⏹️ 녹음 중지·분석';
       btn.className = 'btn-success';
     } catch (err) { alert('마이크 권한을 허용해 주세요.'); }
   }
 
   async function analyzeAudioPronunciation(blob, base64AudioUrl) {
+    sentenceCount++;
+    try { localStorage.setItem('stat_sentence_count', sentenceCount); } catch (e) {}
+
     const resultBox = document.getElementById('resultBox');
     const actionPanel = document.getElementById('feedbackActionPanel');
-    resultBox.innerHTML = '🎧 AI가 발음을 분석하고 있습니다...';
+    resultBox.innerHTML = '<div class="result-placeholder">🎧 녹음한 발음을 분석하고 있어요...</div>';
     actionPanel.style.display = 'none';
-
-    incrementSentenceCount();
 
     const base64Data = base64AudioUrl.split(',')[1];
     const mimeType = blob.type.split(';')[0] || 'audio/webm';
 
-    const promptText = `첨부된 음성을 듣고 한국어로 상세히 발음 피드백해 주세요.
-1. 첫 줄에 정확히 'SUGGESTED: [음성에서 감지된 교정 영문장]' 형식으로 한 줄만 적어주세요 (마크다운 별표 기호 사용 금지).
-2. 그 아래부터는 발음, 강세, 리듬, 억양 및 개선 포인트를 작성해 주세요.`;
-
     try {
-      const rawResponse = await callGeminiAPI({
-        contents: [{ parts: [{ inline_data: { mime_type: mimeType, data: base64Data } }, { text: promptText }] }]
+      const raw = await callGeminiAPI({
+        contents: [{ parts: [{ inline_data: { mime_type: mimeType, data: base64Data } }, { text: buildPrompt('', true) }] }]
       });
-
-      const match = rawResponse.match(/SUGGESTED:\s*(.*)/i);
-      if (match && match[1]) {
-        let spokenText = cleanSentence(match[1]);
-        lastAnalyzedBeforeText = spokenText;
-        lastSuggestedAfterText = spokenText;
-        document.getElementById('journalInput').value = spokenText;
-      }
-
-      const cleanResponse = rawResponse.replace(/SUGGESTED:.*(\r?\n|$)/i, '');
-      lastLatestFeedback = cleanResponse;
-      resultBox.innerHTML = formatMarkdown(cleanResponse);
+      const parsed = parseFeedbackJSON(raw, '(음성 녹음)');
+      lastParsed = parsed;
+      document.getElementById('journalInput').value = parsed.before;
+      renderFeedbackCard(parsed);
       actionPanel.style.display = 'block';
-
-      addFullRecord(lastAnalyzedBeforeText, lastSuggestedAfterText, cleanResponse);
+      addFullRecord(parsed, currentMode);
     } catch (err) {
-      resultBox.innerText = err.message;
-      addFullRecord('(음성 녹음)', '(음성 녹음)', '분석 실패로 인한 기본 기록');
+      resultBox.innerHTML = `<div class="result-placeholder" style="color:#b91c1c;">${escapeHtml(err.message)}</div>`;
     }
   }
 
@@ -645,74 +774,150 @@
   });
 
   function speakTargetText() {
-    let textToSpeak = lastSuggestedAfterText || cleanSentence(document.getElementById('journalInput').value);
-    if (!textToSpeak) return alert('읽을 텍스트가 없습니다.');
-
+    const text = lastParsed?.after || cleanSentence(document.getElementById('journalInput').value);
+    if (!text) return alert('읽을 문장이 없어요.');
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(textToSpeak);
-    utterance.rate = parseFloat(document.getElementById('speechRate').value);
-    utterance.lang = 'en-US';
-    window.speechSynthesis.speak(utterance);
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = parseFloat(document.getElementById('speechRate').value);
+    u.lang = 'en-US';
+    window.speechSynthesis.speak(u);
   }
 
+  // 표현집 & 복습 퀴즈 (틀린 표현 우선 출제)
   function addCurrentToPhraseBook() {
-    if (!lastSuggestedAfterText) return alert('저장할 교정 문장이 없습니다.');
-    if (!phrases.includes(lastSuggestedAfterText)) {
-      phrases.push(lastSuggestedAfterText);
-      try { localStorage.setItem('my_phrases', JSON.stringify(phrases)); } catch (e) {}
-      updateDashboard();
-      alert('⭐ My Phrase Book에 성공적으로 저장되었습니다!');
-    } else {
-      alert('이미 Phrase Book에 존재하는 표현입니다.');
-    }
+    if (!lastParsed?.after) return alert('저장할 교정 문장이 없어요.');
+    const exists = phrases.find(p => p.text.toLowerCase() === lastParsed.after.toLowerCase());
+    if (exists) return alert('이미 표현집에 저장되어 있어요.');
+    phrases.unshift({ text: lastParsed.after, meaning: lastParsed.meaning || '', wrongCount: 0, correctCount: 0 });
+    savePhrases();
+    updateDashboard();
+    nextQuizQuestion();
+    alert('⭐ 표현집과 복습 퀴즈에 저장했어요!');
   }
 
   function addSpecificPhrase(encodedText) {
     const text = decodeURIComponent(encodedText);
-    if (!phrases.includes(text)) {
-      phrases.push(text);
-      try { localStorage.setItem('my_phrases', JSON.stringify(phrases)); } catch (e) {}
-      updateDashboard();
-      alert('⭐ 표현집에 추가되었습니다!');
-    } else {
-      alert('이미 표현집에 존재합니다.');
-    }
-  }
-
-  function renderPhrases() {
-    const list = document.getElementById('phraseList');
-    if (!list) return;
-
-    if (phrases.length === 0) {
-      list.innerHTML = '<li style="font-size: 12.5px; color: #94a3b8; text-align: center; padding: 6px;">저장된 표현이 없습니다.</li>';
-      return;
-    }
-    list.innerHTML = phrases.map((p, i) => `
-      <li class="phrase-item">
-        <span>${p}</span>
-        <button class="btn-secondary" style="padding: 3px 6px; font-size: 11px;" onclick="deletePhrase(${i})">삭제</button>
-      </li>
-    `).join('');
+    if (phrases.find(p => p.text.toLowerCase() === text.toLowerCase())) return alert('이미 있어요.');
+    phrases.unshift({ text, meaning: '', wrongCount: 0, correctCount: 0 });
+    savePhrases();
+    updateDashboard();
+    nextQuizQuestion();
   }
 
   function addPhraseManual() {
-    const input = document.getElementById('manualPhrase');
-    if (input && input.value.trim()) {
-      phrases.push(input.value.trim());
-      try { localStorage.setItem('my_phrases', JSON.stringify(phrases)); } catch (e) {}
-      input.value = '';
-      updateDashboard();
-    }
+    const en = document.getElementById('manualPhraseEn').value.trim();
+    const ko = document.getElementById('manualPhraseKo').value.trim();
+    if (!en) return;
+    phrases.unshift({ text: en, meaning: ko, wrongCount: 0, correctCount: 0 });
+    savePhrases();
+    document.getElementById('manualPhraseEn').value = '';
+    document.getElementById('manualPhraseKo').value = '';
+    updateDashboard();
+    nextQuizQuestion();
   }
 
   function deletePhrase(i) {
     phrases.splice(i, 1);
-    try { localStorage.setItem('my_phrases', JSON.stringify(phrases)); } catch (e) {}
+    savePhrases();
     updateDashboard();
+    nextQuizQuestion();
   }
 
+  function renderPhrases() {
+    const list = document.getElementById('phraseList');
+    if (phrases.length === 0) {
+      list.innerHTML = '<li style="font-size:12.5px; color:#94a3b8; text-align:center; padding:6px;">저장된 표현이 없어요.</li>';
+      return;
+    }
+    list.innerHTML = phrases.map((p, i) => `
+      <li class="phrase-item">
+        <div>
+          <div>${escapeHtml(p.text)}${p.wrongCount > 0 ? `<span class="badge-wrong">오답 ${p.wrongCount}</span>` : ''}</div>
+          ${p.meaning ? `<div class="phrase-meta">${escapeHtml(p.meaning)}</div>` : ''}
+        </div>
+        <button class="btn-secondary" style="padding:3px 6px; font-size:11px; flex-shrink:0;" onclick="deletePhrase(${i})">삭제</button>
+      </li>
+    `).join('');
+  }
+
+  function pickWeightedPhrase() {
+    if (phrases.length === 0) return null;
+    const pool = [];
+    phrases.forEach(p => {
+      const weight = 1 + Math.max(0, (p.wrongCount || 0) * 3 - (p.correctCount || 0));
+      for (let i = 0; i < weight; i++) pool.push(p);
+    });
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function makeBlankSentence(sentence) {
+    const words = sentence.split(/\s+/);
+    const candidates = words
+      .map((w, idx) => ({ w: w.replace(/[^a-zA-Z']/g, ''), idx }))
+      .filter(x => x.w.length >= 3);
+    if (candidates.length === 0) return { masked: '____', hiddenWord: sentence };
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    const maskedWords = words.map((w, idx) => idx === pick.idx ? '_____' : w);
+    return { masked: maskedWords.join(' '), hiddenWord: pick.w };
+  }
+
+  function nextQuizQuestion() {
+    const box = document.getElementById('quizContainer');
+    const item = pickWeightedPhrase();
+    if (!item) {
+      box.innerHTML = '<div style="font-size:12.5px; color:#64748b; text-align:center;">표현집에 문장을 저장하면 복습 퀴즈가 열려요.</div>';
+      return;
+    }
+    currentQuizItem = item;
+    quizType = item.meaning && Math.random() < 0.5 ? 'meaning' : 'blank';
+
+    let promptHtml = '';
+    let answerText = '';
+    if (quizType === 'meaning') {
+      promptHtml = `<div class="quiz-sub">한국어 뜻을 보고 영어 표현을 떠올려 보세요</div><div class="quiz-prompt">${escapeHtml(item.meaning)}</div>`;
+      answerText = item.text;
+    } else {
+      const blank = makeBlankSentence(item.text);
+      promptHtml = `<div class="quiz-sub">빈칸에 들어갈 단어를 맞혀 보세요${item.meaning ? ` (${escapeHtml(item.meaning)})` : ''}</div><div class="quiz-prompt">${escapeHtml(blank.masked)}</div>`;
+      answerText = `${blank.hiddenWord} → ${item.text}`;
+    }
+
+    box.innerHTML = `
+      ${promptHtml}
+      <div id="quizAnswerBox" class="quiz-answer"><strong>정답:</strong> ${escapeHtml(answerText)}</div>
+      <div class="quiz-actions" id="quizRevealRow">
+        <button class="btn-primary" style="padding:8px;" onclick="revealQuizAnswer()">정답 보기</button>
+      </div>
+      <div class="quiz-actions" id="quizGradeRow" style="display:none;">
+        <button class="btn-danger" onclick="gradeQuiz(false)">😅 헷갈림·틀림</button>
+        <button class="btn-success" onclick="gradeQuiz(true)">⭕ 알았음</button>
+      </div>
+    `;
+  }
+
+  function revealQuizAnswer() {
+    document.getElementById('quizAnswerBox').style.display = 'block';
+    document.getElementById('quizRevealRow').style.display = 'none';
+    document.getElementById('quizGradeRow').style.display = 'flex';
+  }
+
+  function gradeQuiz(isCorrect) {
+    if (!currentQuizItem) return;
+    if (isCorrect) {
+      currentQuizItem.correctCount = (currentQuizItem.correctCount || 0) + 1;
+    } else {
+      currentQuizItem.wrongCount = (currentQuizItem.wrongCount || 0) + 1;
+      recordMistake(currentQuizItem.text);
+    }
+    savePhrases();
+    updateDashboard();
+    nextQuizQuestion();
+  }
+
+  setPracticeMode(currentMode);
   checkApiKeyStatus();
   updateDashboard();
+  nextQuizQuestion();
 </script>
 
 </body>
