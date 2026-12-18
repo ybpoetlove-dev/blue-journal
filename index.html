@@ -1,11 +1,10 @@
-HTML
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>나만의 영어 말하기 앱</title>
-  
+
   <link rel="apple-touch-icon" href="https://dummyimage.com/180x180/2563eb/ffffff.png&text=🗣️+Speaking">
   <link rel="icon" href="https://dummyimage.com/180x180/2563eb/ffffff.png&text=🗣️+Speaking">
   <meta name="theme-color" content="#2563eb">
@@ -15,7 +14,8 @@ HTML
     body { background-color: #f8fafc; color: #1e293b; margin: 0; padding: 12px; font-size: 15px; line-height: 1.5; }
     .container { max-width: 440px; margin: 0 auto; }
     h1 { color: #2563eb; font-size: 20px; text-align: center; margin-top: 6px; margin-bottom: 14px; font-weight: 800; }
-    
+    .build-tag { font-size: 11px; color: #64748b; font-weight: 600; margin-left: 4px; }
+
     .card { background: white; border-radius: 10px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 12px; }
     .card-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; color: #1e3a8a; display: flex; justify-content: space-between; align-items: center; }
 
@@ -26,7 +26,7 @@ HTML
 
     textarea { width: 100%; height: 100px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; line-height: 1.5; resize: vertical; margin-bottom: 8px; }
     .btn-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
-    
+
     button { padding: 9px 10px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 13.5px; }
     .btn-primary { background: #2563eb; color: white; width: 100%; padding: 11px; font-size: 15px; font-weight: 800; }
     .btn-secondary { background: #e2e8f0; color: #334155; }
@@ -56,7 +56,7 @@ HTML
 
     .ba-group-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; margin-bottom: 10px; font-size: 13px; position: relative; }
     .ba-after { color: #15803d; background: #dcfce7; padding: 6px 8px; border-radius: 4px; font-weight: bold; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-    
+
     .attempt-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; margin-bottom: 6px; overflow: hidden; }
     .attempt-header { background: #e2e8f0; padding: 7px 10px; font-size: 12px; font-weight: bold; color: #334155; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .attempt-header:hover { background: #cbd5e1; }
@@ -75,7 +75,7 @@ HTML
 <body>
 
 <div class="container">
-  <h1>🗣️ 나만의 영어 말하기 앱</h1>
+  <h1>🗣️ 나만의 영어 말하기 앱 <span class="build-tag">v15</span></h1>
 
   <!-- API Key 설정 -->
   <div class="card">
@@ -91,7 +91,7 @@ HTML
   <div class="card">
     <div class="card-title">✍️ Today's Speaking & Practice</div>
     <textarea id="journalInput" placeholder="오늘 말하고 싶은 문장을 음성(STT)으로 말하거나 적어보세요..."></textarea>
-    
+
     <div class="btn-group">
       <button id="sttBtn" class="btn-secondary" onclick="toggleSTT()">🎙️ 음성으로 입력 시작 (STT)</button>
       <button id="recBtn" class="btn-danger" onclick="toggleRecord()">🔴 내 발음 녹음 & AI 발음 분석</button>
@@ -107,7 +107,7 @@ HTML
   <div class="card">
     <div class="card-title">💡 AI Feedback & Retry</div>
     <div id="resultBox" class="result-box">음성 입력 후 피드백을 요청해보세요.</div>
-    
+
     <div id="feedbackActionPanel" class="feedback-action-panel">
       <div style="font-size: 12.5px; font-weight: bold; color: #1e3a8a; margin-bottom: 6px;">✨ 추천 교정 문장으로 연습하기</div>
       <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
@@ -242,10 +242,21 @@ HTML
     const modelName = 'gemini-3.5-flash-lite';
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
     let response;
-    try { response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': currentKey }, body: JSON.stringify(payload) }); }
-    catch (e) { throw new Error('네트워크 연결에 실패했습니다. 인터넷 연결을 확인해 주세요.'); }
+    try {
+      response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': currentKey },
+        body: JSON.stringify(payload)
+      });
+    } catch (e) {
+      throw new Error('네트워크 연결에 실패했습니다. 인터넷 연결을 확인해 주세요.');
+    }
     let data;
-    try { data = await response.json(); } catch (e) { throw new Error(`Google AI 응답 오류 (HTTP ${response.status}).`); }
+    try {
+      data = await response.json();
+    } catch (e) {
+      throw new Error(`Google AI 응답 오류 (HTTP ${response.status}).`);
+    }
     if (!response.ok || data.error) {
       const code = data.error?.code || response.status, msg = data.error?.message || '';
       if (code === 429) throw new Error('API 사용 한도(429)에 도달했습니다. 잠시 기다린 뒤 Google AI Studio에서 프로젝트 할당량을 확인해 주세요.');
@@ -257,7 +268,9 @@ HTML
     const result = data.candidates?.[0]?.content?.parts?.find(p => p.text)?.text;
     if (!result) throw new Error('AI 응답이 비어 있습니다. 잠시 후 다시 시도해 주세요.');
     return result;
-  }  function cleanSentence(text) {
+  }
+
+  function cleanSentence(text) {
     if (!text) return '';
     let cleaned = text.replace(/[*#_[\]]/g, '').trim();
     if (cleaned.length > 0) {
@@ -274,23 +287,23 @@ HTML
   let sentenceCount = parseInt(localStorage.getItem('stat_sentence_count') || '0');
   let audioCount = parseInt(localStorage.getItem('stat_audio_count') || '0');
   let baList = [];
-  
+
   try {
     baList = JSON.parse(localStorage.getItem('ba_records') || '[]');
-  } catch(e) {
+  } catch (e) {
     baList = [];
   }
 
   let phrases = JSON.parse(localStorage.getItem('my_phrases') || '[]');
   let habitNote = localStorage.getItem('habit_note') || '';
-  
-  let lastAnalyzedBeforeText = ""; 
-  let lastSuggestedAfterText = ""; 
-  let lastLatestFeedback = "";
+
+  let lastAnalyzedBeforeText = '';
+  let lastSuggestedAfterText = '';
+  let lastLatestFeedback = '';
 
   function incrementSentenceCount() {
     sentenceCount++;
-    try { localStorage.setItem('stat_sentence_count', sentenceCount); } catch(e) {}
+    try { localStorage.setItem('stat_sentence_count', sentenceCount); } catch (e) {}
     updateDashboard();
   }
 
@@ -298,7 +311,7 @@ HTML
     document.getElementById('statSentenceCount').textContent = sentenceCount + '개';
     document.getElementById('statAudioCount').textContent = audioCount + '회';
     document.getElementById('statPhraseCount').textContent = phrases.length + '개';
-    
+
     if (habitNote) {
       const display = document.getElementById('habitDisplay');
       display.style.display = 'block';
@@ -312,27 +325,23 @@ HTML
     const input = document.getElementById('habitInput').value.trim();
     if (input) {
       habitNote = input;
-      try { localStorage.setItem('habit_note', habitNote); } catch(e) {}
+      try { localStorage.setItem('habit_note', habitNote); } catch (e) {}
       document.getElementById('habitInput').value = '';
       updateDashboard();
     }
   }
 
-  // 캘린더 기록 추가 (최대 30개까지만 보존, 초과 시 가장 오래된 기록 자동 삭제)
   function addFullRecord(before, after, feedback) {
     const dateStr = getTodayDateString();
-
-    const newRecord = { 
+    const newRecord = {
       id: Date.now(),
-      date: dateStr, 
-      before: before || '(텍스트 입력)', 
-      after: after || before, 
+      date: dateStr,
+      before: before || '(텍스트 입력)',
+      after: after || before,
       feedback: feedback || ''
     };
 
     baList.unshift(newRecord);
-
-    // 최대 30개 유지 (오래된 항목 자동 삭제)
     if (baList.length > 30) {
       baList = baList.slice(0, 30);
     }
@@ -340,16 +349,15 @@ HTML
     try {
       localStorage.setItem('ba_records', JSON.stringify(baList));
     } catch (e) {
-      // 만에 하나 용량 제한에 걸리면 반으로 줄여서 저장 시도
       baList = baList.slice(0, 15);
-      try { localStorage.setItem('ba_records', JSON.stringify(baList)); } catch(err) {}
+      try { localStorage.setItem('ba_records', JSON.stringify(baList)); } catch (err) {}
     }
     updateDashboard();
   }
 
   function deleteSingleAttempt(recordId) {
     baList = baList.filter(item => item.id !== recordId);
-    try { localStorage.setItem('ba_records', JSON.stringify(baList)); } catch(e) {}
+    try { localStorage.setItem('ba_records', JSON.stringify(baList)); } catch (e) {}
     updateDashboard();
   }
 
@@ -379,7 +387,7 @@ HTML
 
     let html = '';
     const dateKeys = Object.keys(byDate);
-    
+
     dateKeys.forEach((dateKey, idx) => {
       const dateRecords = byDate[dateKey];
       const isOpen = idx === 0 ? 'active' : '';
@@ -411,9 +419,9 @@ HTML
                   <span style="font-size: 13px;">🟢 교정 목표: ${group.afterText}</span>
                   <button class="btn-secondary" style="font-size: 10px; padding: 2px 6px;" onclick="addSpecificPhrase('${encodeURIComponent(group.afterText)}')">⭐ 표현집</button>
                 </div>
-                
+
                 <div style="font-size: 11.5px; font-weight: bold; color: #64748b; margin-bottom: 4px;">📝 시도 및 피드백 이력 (${group.attempts.length}회 - 클릭하여 펼치기)</div>
-                
+
                 ${group.attempts.map((att, attIdx) => `
                   <div class="attempt-item">
                     <div class="attempt-header" onclick="toggleAttempt(this)">
@@ -453,13 +461,13 @@ HTML
     const text = cleanSentence(document.getElementById('journalInput').value);
     if (!text) return alert('문장을 입력하거나 음성으로 말해 주세요.');
 
-    lastAnalyzedBeforeText = text; 
+    lastAnalyzedBeforeText = text;
     incrementSentenceCount();
 
     const btn = document.getElementById('submitBtn');
     const resultBox = document.getElementById('resultBox');
     const actionPanel = document.getElementById('feedbackActionPanel');
-    
+
     btn.disabled = true;
     btn.textContent = 'AI 분석 중...';
     resultBox.innerHTML = 'AI가 피드백을 작성하고 있습니다...';
@@ -474,7 +482,7 @@ HTML
 
     try {
       const rawResponse = await callGeminiAPI({ contents: [{ parts: [{ text: promptText }] }] });
-      
+
       const match = rawResponse.match(/SUGGESTED:\s*(.*)/i);
       if (match && match[1]) {
         lastSuggestedAfterText = cleanSentence(match[1]);
@@ -550,10 +558,10 @@ HTML
 
   async function toggleRecord() {
     const btn = document.getElementById('recBtn');
-    if (mediaRecorder && mediaRecorder.state === "recording") {
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
       mediaRecorder.stop();
-      btn.textContent = "🔴 내 발음 녹음 & AI 발음 분석";
-      btn.className = "btn-danger";
+      btn.textContent = '🔴 내 발음 녹음 & AI 발음 분석';
+      btn.className = 'btn-danger';
       return;
     }
     await startDirectRecording();
@@ -568,18 +576,18 @@ HTML
       mediaRecorder = new MediaRecorder(stream);
       audioChunks = [];
       mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
-      
+
       mediaRecorder.onstop = async () => {
         const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-        
+
         const reader = new FileReader();
         reader.readAsDataURL(audioBlob);
         reader.onloadend = async () => {
           player.src = reader.result;
-          player.style.display = "block";
-          
+          player.style.display = 'block';
+
           audioCount++;
-          try { localStorage.setItem('stat_audio_count', audioCount); } catch(e) {}
+          try { localStorage.setItem('stat_audio_count', audioCount); } catch (e) {}
           updateDashboard();
 
           await analyzeAudioPronunciation(audioBlob, reader.result);
@@ -587,9 +595,9 @@ HTML
       };
 
       mediaRecorder.start();
-      btn.textContent = "⏹️ 녹음 중지 및 발음 분석";
-      btn.className = "btn-success";
-    } catch (err) { alert("마이크 권한을 허용해 주세요."); }
+      btn.textContent = '⏹️ 녹음 중지 및 발음 분석';
+      btn.className = 'btn-success';
+    } catch (err) { alert('마이크 권한을 허용해 주세요.'); }
   }
 
   async function analyzeAudioPronunciation(blob, base64AudioUrl) {
@@ -639,7 +647,7 @@ HTML
   function speakTargetText() {
     let textToSpeak = lastSuggestedAfterText || cleanSentence(document.getElementById('journalInput').value);
     if (!textToSpeak) return alert('읽을 텍스트가 없습니다.');
-    
+
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(textToSpeak);
     utterance.rate = parseFloat(document.getElementById('speechRate').value);
@@ -651,7 +659,7 @@ HTML
     if (!lastSuggestedAfterText) return alert('저장할 교정 문장이 없습니다.');
     if (!phrases.includes(lastSuggestedAfterText)) {
       phrases.push(lastSuggestedAfterText);
-      try { localStorage.setItem('my_phrases', JSON.stringify(phrases)); } catch(e) {}
+      try { localStorage.setItem('my_phrases', JSON.stringify(phrases)); } catch (e) {}
       updateDashboard();
       alert('⭐ My Phrase Book에 성공적으로 저장되었습니다!');
     } else {
@@ -663,7 +671,7 @@ HTML
     const text = decodeURIComponent(encodedText);
     if (!phrases.includes(text)) {
       phrases.push(text);
-      try { localStorage.setItem('my_phrases', JSON.stringify(phrases)); } catch(e) {}
+      try { localStorage.setItem('my_phrases', JSON.stringify(phrases)); } catch (e) {}
       updateDashboard();
       alert('⭐ 표현집에 추가되었습니다!');
     } else {
@@ -691,7 +699,7 @@ HTML
     const input = document.getElementById('manualPhrase');
     if (input && input.value.trim()) {
       phrases.push(input.value.trim());
-      try { localStorage.setItem('my_phrases', JSON.stringify(phrases)); } catch(e) {}
+      try { localStorage.setItem('my_phrases', JSON.stringify(phrases)); } catch (e) {}
       input.value = '';
       updateDashboard();
     }
@@ -699,7 +707,7 @@ HTML
 
   function deletePhrase(i) {
     phrases.splice(i, 1);
-    try { localStorage.setItem('my_phrases', JSON.stringify(phrases)); } catch(e) {}
+    try { localStorage.setItem('my_phrases', JSON.stringify(phrases)); } catch (e) {}
     updateDashboard();
   }
 
